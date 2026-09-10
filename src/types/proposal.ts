@@ -11,15 +11,6 @@ export type ProposalPage = {
   name: string;
   steps: ProposalStep[];
   finalStep: ProposalStep;
-  replyUrl?: string;
   createdAt: number;
   updatedAt: number;
-};
-
-export type FeedbackAnswer = "yes" | "no";
-
-export type FeedbackEntry = {
-  id: string;
-  answer: FeedbackAnswer;
-  createdAt: number;
 };

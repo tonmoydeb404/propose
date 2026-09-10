@@ -14,22 +14,23 @@ service cloud.firestore {
       allow read, write: if isOwner(uid);
     }
 
+    function ownerPageCount(uid) {
+      // user doc may not exist yet for a brand-new account
+      return exists(/databases/$(database)/documents/users/$(uid))
+        ? get(/databases/$(database)/documents/users/$(uid)).data.get("pageCount", 0)
+        : 0;
+    }
+
     match /pages/{pageId} {
       // public capability-link read, same trust model as today's public slugs
       allow get: if true;
       // dashboard listing must be scoped to the caller's own pages via a where("ownerUid", "==", uid) query
-      allow list: if isSignedIn() && request.query.where[0][0] == "ownerUid" && request.query.where[0][2] == request.auth.uid;
+      allow list: if isOwner(resource.data.ownerUid);
 
       allow create: if isOwner(request.resource.data.ownerUid)
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.pageCount < 5;
+        && ownerPageCount(request.auth.uid) < 5;
 
       allow update, delete: if isOwner(resource.data.ownerUid);
-
-      match /feedback/{feedbackId} {
-        allow create: if true;
-        allow update, delete: if false;
-        allow read: if isOwner(get(/databases/$(database)/documents/pages/$(pageId)).data.ownerUid);
-      }
     }
   }
 }

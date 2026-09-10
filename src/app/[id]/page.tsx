@@ -16,13 +16,10 @@ const preloadImages = [...steps, finalStep].map((step) => step.image);
 
 export default function StaticProposalPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reply?: string }>;
 }) {
   const { id } = use(params);
-  const { reply } = use(searchParams);
   const person = id.split("-").join(" ");
 
   const [shownSteps, setShownSteps] = useState<ProposalStep[]>([]);
@@ -70,17 +67,6 @@ export default function StaticProposalPage({
           <Button variant="destructive" onClick={handleClick}>
             {shownSteps.length ? "Next" : "Continue"}
           </Button>
-        )}
-
-        {currentStep.id === "finished" && reply && (
-          <Button
-            variant="destructive"
-            render={
-              <a href={reply} target="_blank" rel="noreferrer">
-                Reply Back
-              </a>
-            }
-          />
         )}
       </div>
     </main>

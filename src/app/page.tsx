@@ -55,6 +55,7 @@ export default function Home() {
             <Button
               size="lg"
               variant="secondary"
+              nativeButton={false}
               render={<Link href="/dashboard">Build your own page</Link>}
             />
           </div>
@@ -102,6 +103,7 @@ export default function Home() {
             </div>
             <Button
               variant="secondary"
+              nativeButton={false}
               render={<Link href="/dashboard">Build your own page</Link>}
             />
           </Card>

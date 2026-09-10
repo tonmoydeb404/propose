@@ -2,13 +2,8 @@
 
 import { db } from "@/lib/firebase";
 import { MAX_PAGES_PER_USER } from "@/lib/limits";
-import type {
-  FeedbackAnswer,
-  FeedbackEntry,
-  ProposalPage,
-} from "@/types/proposal";
+import type { ProposalPage } from "@/types/proposal";
 import {
-  addDoc,
   collection,
   doc,
   getDoc,
@@ -33,8 +28,6 @@ type ProposalsContextValue = {
   createPage: (input: CreatePageInput) => Promise<string>;
   updatePage: (pageId: string, input: UpdatePageInput) => Promise<void>;
   deletePage: (pageId: string, ownerUid: string) => Promise<void>;
-  submitFeedback: (pageId: string, answer: FeedbackAnswer) => Promise<void>;
-  listFeedback: (pageId: string) => Promise<FeedbackEntry[]>;
 };
 
 const ProposalsContext = createContext<ProposalsContextValue | null>(null);
@@ -128,25 +121,6 @@ export const ProposalsProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const submitFeedback = async (
-    pageId: string,
-    answer: FeedbackAnswer,
-  ): Promise<void> => {
-    await addDoc(collection(requireDb(), "pages", pageId, "feedback"), {
-      answer,
-      createdAt: serverTimestamp(),
-    });
-  };
-
-  const listFeedback = async (pageId: string): Promise<FeedbackEntry[]> => {
-    const snapshot = await getDocs(
-      collection(requireDb(), "pages", pageId, "feedback"),
-    );
-    return snapshot.docs.map(
-      (d) => ({ id: d.id, ...d.data() }) as FeedbackEntry,
-    );
-  };
-
   return (
     <ProposalsContext.Provider
       value={{
@@ -155,8 +129,6 @@ export const ProposalsProvider = ({ children }: { children: ReactNode }) => {
         createPage,
         updatePage,
         deletePage,
-        submitFeedback,
-        listFeedback,
       }}
     >
       {children}

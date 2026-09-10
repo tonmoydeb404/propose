@@ -11,9 +11,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export const SiteHeader = () => {
   const { user, loading, signOut } = useAuth();
+  const pathname = usePathname();
+
+  if (pathname?.startsWith("/playground")) return null;
 
   return (
     <div className="sticky top-0 z-40 flex justify-center px-4 pt-4">
@@ -31,6 +35,7 @@ export const SiteHeader = () => {
               <Button
                 variant="ghost"
                 className="rounded-full"
+                nativeButton={false}
                 render={<Link href="/dashboard">Dashboard</Link>}
               />
               <DropdownMenu>

@@ -147,8 +147,38 @@
     animation: drift 40s linear infinite;
   }
 
+  @keyframes float-soft {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(1.5%, -4%) scale(1.05);
+    }
+  }
+
+  .animate-float-soft {
+    animation: float-soft 9s ease-in-out infinite;
+  }
+
+  @keyframes card-breathe {
+    0%,
+    100% {
+      transform: rotate(-3deg) scale(1);
+    }
+    50% {
+      transform: rotate(-2deg) scale(1.015);
+    }
+  }
+
+  .animate-card-breathe {
+    animation: card-breathe 6s ease-in-out infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .animate-drift {
+    .animate-drift,
+    .animate-float-soft,
+    .animate-card-breathe {
       animation: none;
     }
   }
