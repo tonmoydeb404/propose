@@ -13,6 +13,7 @@ export type ProposalLayout =
   | "split"
   | "carousel"
   | "minimal"
-  | "romantic"
-  | "playful"
-  | "timeline";
+  | "animated-list"
+  | "bento"
+  | "dotted-map"
+  | "sticky-notes";
