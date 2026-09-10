@@ -50,14 +50,14 @@ export const ProposeModal = () => {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
-          <Button variant="destructive" className="mt-4 px-4">
-            Propose Now
+          <Button size="lg" className="bg-primary text-primary-foreground">
+            Send a Proposal
           </Button>
         }
       />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Propose Now</DialogTitle>
+          <DialogTitle>Send a Proposal</DialogTitle>
         </DialogHeader>
 
         {!proposeLink && (
@@ -76,7 +76,7 @@ export const ProposeModal = () => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="propose-reply">Reply URL</Label>
+              <Label htmlFor="propose-reply">Reply URL (optional)</Label>
               <Input
                 id="propose-reply"
                 value={reply}
@@ -91,14 +91,12 @@ export const ProposeModal = () => {
               )}
             </div>
 
-            <Button type="submit" variant="destructive">
-              Propose Now
-            </Button>
+            <Button type="submit">Send a Proposal</Button>
           </form>
         )}
 
         {proposeLink && (
-          <Alert variant="destructive">
+          <Alert>
             <AlertDescription className="flex flex-col gap-3">
               <p>
                 Now just copy the link and share it with the person. Don&apos;t
@@ -122,7 +120,7 @@ export const ProposeModal = () => {
                   href={proposeLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-destructive underline"
+                  className="text-primary underline"
                 >
                   here
                 </a>{" "}

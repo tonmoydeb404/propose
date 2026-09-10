@@ -16,45 +16,51 @@ export const SiteHeader = () => {
   const { user, loading, signOut } = useAuth();
 
   return (
-    <header className="flex items-center justify-between border-b px-6 py-3">
-      <Link href="/" className="font-semibold">
-        Propose
-      </Link>
+    <div className="sticky top-0 z-40 flex justify-center px-4 pt-4">
+      <header className="flex w-full max-w-3xl items-center justify-between gap-4 rounded-full border border-border bg-card/90 px-3 py-2 shadow-xs backdrop-blur-sm">
+        <Link
+          href="/"
+          className="rounded-full px-3 py-1.5 text-lg font-extrabold text-primary"
+        >
+          Propose
+        </Link>
 
-      <div className="flex items-center gap-3">
-        {!loading && user && (
-          <>
-            <Button
-              variant="ghost"
-              render={<Link href="/dashboard">Dashboard</Link>}
-            />
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <button className="rounded-full">
-                    <Avatar>
-                      <AvatarImage
-                        src={user.photoURL ?? undefined}
-                        alt={user.displayName ?? "User"}
-                      />
-                      <AvatarFallback>
-                        {user.displayName?.[0] ?? "U"}
-                      </AvatarFallback>
-                    </Avatar>
-                  </button>
-                }
+        <div className="flex items-center gap-2">
+          {!loading && user && (
+            <>
+              <Button
+                variant="ghost"
+                className="rounded-full"
+                render={<Link href="/dashboard">Dashboard</Link>}
               />
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => signOut()}>
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        )}
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button className="rounded-full">
+                      <Avatar>
+                        <AvatarImage
+                          src={user.photoURL ?? undefined}
+                          alt={user.displayName ?? "User"}
+                        />
+                        <AvatarFallback>
+                          {user.displayName?.[0] ?? "U"}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                  }
+                />
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => signOut()}>
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
 
-        {!loading && !user && <LoginButton />}
-      </div>
-    </header>
+          {!loading && !user && <LoginButton />}
+        </div>
+      </header>
+    </div>
   );
 };
