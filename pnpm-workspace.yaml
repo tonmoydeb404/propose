@@ -4,3 +4,4 @@ ignoredBuiltDependencies:
 onlyBuiltDependencies:
   - '@firebase/util'
   - protobufjs
+  - re2

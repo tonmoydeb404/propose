@@ -120,7 +120,7 @@ A warm, single-accent palette: one confident ember red carries the brand, everyt
 
 ### Primary
 
-- **Ember Rose** (`oklch(0.514 0.222 16.935)`): the brand color. Every primary button, the hero emphasis pill, nav wordmark, icon chips, and the reveal-preview's progress dots/CTA. Never diluted with a second saturated accent.
+- **Ember Rose** (`oklch(0.514 0.222 16.935)`): the brand color. Every primary button, the hero emphasis pill, the logo, icon chips, and the reveal-preview's progress dots/CTA. Never diluted with a second saturated accent.
 - **Ember Rose Foreground** (`oklch(0.969 0.015 12.422)`): text/icon color on top of Ember Rose surfaces.
 
 ### Secondary
@@ -157,7 +157,7 @@ A warm, single-accent palette: one confident ember red carries the brand, everyt
 
 ### Named Rules
 
-**The One Voice Rule.** Every role uses Baloo 2. Hierarchy is built from size/weight steps, not a secondary typeface — this keeps the playful, bold character consistent everywhere the product speaks.
+**The One Voice Rule.** Every app UI role uses Baloo 2 (reveal themes may also use Caveat for handwriting, see below). Hierarchy is built from size/weight steps, not a secondary typeface — this keeps the playful, bold character consistent everywhere the product speaks.
 
 ## Layout
 
@@ -212,6 +212,22 @@ Base radius is generous (`1.25rem`) and scales via `calc()` multipliers (`sm` 0.
 ### Reveal Preview (signature component)
 
 An interactive, photo-backed demo of the actual product mechanic: a real romantic photograph fills the frame, a bottom gradient scrim grounds a translucent quote card ("Hey `<name>`", a step counter, the quote, Ember Rose progress dots, and a working Continue/Replay button that cycles real content from `quotes.json`). This is the one component allowed a real shadow (`shadow-xl`) and the clearest expression of the whole system: warm photography, one accent color, a pill control, proof over claim.
+
+### Reveal themes (recipient pages)
+
+The themes are the recipient's world, not app UI, so they get some freedom: their own surfaces (cork, letter paper, blush table, dark cinema), and the **Caveat** handwriting face (`font-hand`) for letters, polaroid captions and notes. They still keep the system's spine: Ember Rose is the only saturated accent (progress, the "Yes!" button, pins, the wax seal), every control is a pill, and every theme ends on the same finale (question → "Yes!" / "I need a moment" → answered screen with an optional reply button).
+
+Themes size everything with container query units (`cqw`/`cqh`) inside `ThemeStage`, never viewport units, so one component renders correctly full-screen, in the editor's phone frame, and as a 104px thumbnail.
+
+## Logo
+
+**The Ask**: a heart that is also a speech bubble — saying how you feel, and waiting for the reply.
+
+- **One source.** The shape lives in `src/lib/brand.ts`. In the app, use `<Logo />` (mark + wordmark) or `<LogoMark />` (mark alone) from `src/components/brand/logo.tsx`; both take their color from the text color. Files for use outside the app are in `public/brand/` (`mark.svg`, `icon.svg`, `lockup.svg`, with the wordmark already converted to shapes).
+- **Colors.** Ember Rose on cream or blush; Ember Rose Foreground on Ember Rose (the app icon) or on Espresso Ink. Never any other color, never a gradient or shadow.
+- **Wordmark.** "Propose" in Baloo 2 ExtraBold, always to the right of the mark.
+- **App icons.** `src/app/icon.svg`, `favicon.ico` and `apple-icon.tsx` are the mark on an Ember Rose tile.
+- **Not a generic heart.** Decorative hearts inside reveal themes stay plain hearts; the mark is only used where it stands for Propose itself.
 
 ## Do's and Don'ts
 

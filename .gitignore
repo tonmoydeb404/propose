@@ -44,3 +44,5 @@ next-env.d.ts
 .agents/skills
 .impeccable
 .playwright-mcp
+# firebase emulators
+*-debug.log

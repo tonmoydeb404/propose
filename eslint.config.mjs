@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // local-only folders (old v1 backup, agent tooling)
+    ".backup/**",
+    ".agents/**",
   ]),
 ]);
 

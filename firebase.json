@@ -4,13 +4,20 @@
   },
   "emulators": {
     "auth": {
-      "port": 9099
+      "port": 9199
     },
     "firestore": {
-      "port": 8080
+      "port": 8180
+    },
+    "hub": {
+      "port": 4410
+    },
+    "logging": {
+      "port": 4510
     },
     "ui": {
-      "enabled": true
+      "enabled": true,
+      "port": 4010
     }
   }
 }

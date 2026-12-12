@@ -20,17 +20,18 @@ The core hook is not a static message — it's an interactive, randomized multi-
 
 ## Operating Context
 
-- Anonymous flow: enter a name in the `ProposeModal` → get a `/{id}` link using shared `quotes.json` content, no auth required.
-- Authenticated flow: Google sign-in (Firebase Auth) → `/dashboard` to create/manage custom `ProposalPage` documents (Firestore) with their own steps, images, and final step.
-- Recipient experience: opens the shared link, clicks through steps (each reveals a random quote/image) to a final step, then can tap "Reply Back" if the creator supplied a reply URL (e.g. WhatsApp/Messenger).
+- Quick link: name + style (+ optional WhatsApp/reply link) in `ProposeModal` → `/{name}?theme=…&reply=…`, filled from `src/data/quotes.json`. No auth.
+- Custom page: `/create` editor with a live phone preview of the exact theme. The draft is saved on the device, with no sign-in until "Get my link". Then Google sign-in (Firebase Auth) publishes `pages/{id}`, which is shown at `/p/{id}`.
+- Owner flow: `/dashboard` lists pages with their answer status. `/dashboard/{id}` shares the page (copy, WhatsApp, native share) and shows the answer. `/dashboard/{id}/edit` reuses the editor.
+- Recipient: taps through intro → moments → question, answers "Yes!" or "I need a moment", then gets an optional button to message the sender.
 
 ## Capabilities and Constraints
 
-- Firebase Auth (Google provider only) gates custom page creation/management; anonymous quick-generate flow needs no auth.
-- Firestore-backed custom pages; limits: `MAX_PAGES_PER_USER = 5`, `MAX_STEPS_PER_PAGE = 10`.
-- Firebase client SDK throws synchronously if env vars are missing — auth-dependent UI must guard for "not configured."
-- Reply URL is a plain external link (e.g. WhatsApp/Messenger), validated as a URL but not otherwise verified.
-- Anonymous page IDs are derived from the entered name (slugified), not unique/collision-checked.
+- Five themes (Cinematic, Story, Polaroid, Love Letter, Sticky Notes); all share one contract and render the real page, the editor preview and thumbnails.
+- Limits: `MAX_PAGES_PER_USER = 5`, `MAX_STEPS_PER_PAGE = 10` (`src/lib/limits.ts`, mirrored in `firestore.rules`).
+- Photos are compressed client-side and stored in Firestore `images/`, served via `/api/img/{id}`. No paid Storage bucket.
+- Link previews never include the page's photos or words, so the surprise isn't spoiled.
+- Quick-link IDs are just the URL-encoded name: not unique, and the content is the same stock content for everyone.
 
 ## Evidence on Hand
 
