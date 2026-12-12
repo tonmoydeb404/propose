@@ -10,10 +10,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    match /users/{uid} {
-      allow read, write: if isOwner(uid);
-    }
-
     function ownerPageCount(uid) {
       // user doc may not exist yet for a brand-new account
       return exists(/databases/$(database)/documents/users/$(uid))
@@ -21,16 +17,63 @@ service cloud.firestore {
         : 0;
     }
 
+    // keep in sync with src/lib/limits.ts
+    function isValidContent(data) {
+      return data.theme in ["cinematic", "story", "polaroid", "letter", "corkboard"]
+        && data.recipientName is string && data.recipientName.size() > 0 && data.recipientName.size() <= 40
+        && data.senderName is string && data.senderName.size() <= 40
+        && data.intro is string && data.intro.size() <= 120
+        && data.steps is list && data.steps.size() >= 1 && data.steps.size() <= 10
+        && data.finale is map
+        && data.finale.question is string && data.finale.question.size() <= 140
+        && data.finale.message is string && data.finale.message.size() <= 500
+        && data.finale.image is string && data.finale.image.size() <= 2048
+        && data.replyUrl is string && data.replyUrl.size() <= 2048;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      // the page counter may only move one step at a time (create / delete), never be reset
+      allow create: if isOwner(uid)
+        && request.resource.data.pageCount in [0, 1];
+      allow update: if isOwner(uid)
+        && request.resource.data.pageCount >= 0
+        && request.resource.data.pageCount - resource.data.get("pageCount", 0) in [-1, 0, 1];
+    }
+
     match /pages/{pageId} {
-      // public capability-link read, same trust model as today's public slugs
+      // public capability link: anyone with the id can open it
       allow get: if true;
-      // dashboard listing must be scoped to the caller's own pages via a where("ownerUid", "==", uid) query
+      // dashboard listing must be scoped with where("ownerUid", "==", uid)
       allow list: if isOwner(resource.data.ownerUid);
 
       allow create: if isOwner(request.resource.data.ownerUid)
-        && ownerPageCount(request.auth.uid) < 5;
+        && ownerPageCount(request.auth.uid) < 5
+        && isValidContent(request.resource.data)
+        && request.resource.data.answer == null;
 
-      allow update, delete: if isOwner(resource.data.ownerUid);
+      allow update: if
+        // the owner editing their page (can't hand it to someone else)
+        (isOwner(resource.data.ownerUid)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && isValidContent(request.resource.data))
+        // the recipient answering — no sign-in, and nothing but the answer may change
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["answer"])
+          && request.resource.data.answer.keys().hasOnly(["value", "at"])
+          && request.resource.data.answer.value in ["yes", "later"]
+          && request.resource.data.answer.at is int);
+
+      allow delete: if isOwner(resource.data.ownerUid);
+    }
+
+    // uploaded photos, served publicly through /api/img/<id>
+    match /images/{imageId} {
+      allow get: if true;
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() < 900 * 1024
+        && request.resource.data.type in ["image/webp", "image/jpeg", "image/png"];
+      allow delete: if isOwner(resource.data.ownerUid);
     }
   }
 }

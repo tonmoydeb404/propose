@@ -18,7 +18,7 @@ import {
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: () => Promise<User>;
   signOut: () => Promise<void>;
 };
 
@@ -26,13 +26,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // nothing to wait for when Firebase isn't configured
+  const [loading, setLoading] = useState(Boolean(auth));
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+    if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setLoading(false);
@@ -45,7 +43,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       throw new Error(
         "Firebase is not configured. Set NEXT_PUBLIC_FIREBASE_* env vars.",
       );
-    await signInWithPopup(auth, googleAuthProvider);
+    const result = await signInWithPopup(auth, googleAuthProvider);
+    return result.user;
   };
 
   const signOut = async () => {

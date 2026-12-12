@@ -1,6 +1,23 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import {
+  connectAuthEmulator,
+  getAuth,
+  GoogleAuthProvider,
+  type Auth,
+} from "firebase/auth";
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  type Firestore,
+} from "firebase/firestore";
+
+// NEXT_PUBLIC_FIREBASE_EMULATORS=1 → talk to `firebase emulators:start` on localhost instead
+export const usingEmulators =
+  process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === "1";
+const authEmulator =
+  process.env.NEXT_PUBLIC_AUTH_EMULATOR_HOST ?? "127.0.0.1:9199";
+export const firestoreEmulator =
+  process.env.NEXT_PUBLIC_FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8180";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -25,4 +42,15 @@ export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
 export const db: Firestore | null = firebaseApp
   ? getFirestore(firebaseApp)
   : null;
+
+// guard against hot reload connecting twice
+const globalFlag = globalThis as { __proposeEmulators?: boolean };
+if (usingEmulators && auth && db && !globalFlag.__proposeEmulators) {
+  globalFlag.__proposeEmulators = true;
+  connectAuthEmulator(auth, `http://${authEmulator}`, {
+    disableWarnings: true,
+  });
+  const [host, port] = firestoreEmulator.split(":");
+  connectFirestoreEmulator(db, host, Number(port));
+}
 export const googleAuthProvider = new GoogleAuthProvider();
