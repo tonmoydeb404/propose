@@ -1,28 +1,28 @@
 import { ProposeModal } from "@/components/propose-modal";
-import { RevealPreview } from "@/components/reveal-preview";
+import { ThemeShowcase } from "@/components/theme-showcase";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PenLine, Send, Shuffle } from "lucide-react";
+import { Palette, PenLine, Send } from "lucide-react";
 import Link from "next/link";
 
 const steps = [
   {
-    icon: PenLine,
-    title: "Write the name",
+    icon: Palette,
+    title: "Pick a style",
     description:
-      "Type who it's for. No account, no email, just the name you keep almost saying.",
+      "A movie, a love letter, a pile of polaroids. Choose the one that feels like you two.",
   },
   {
-    icon: Shuffle,
-    title: "We build the moment",
+    icon: PenLine,
+    title: "Say it your way",
     description:
-      "A run of quotes plays out one step at a time, building suspense toward the ask.",
+      "Write a few little things and add your photos. You watch it come together as you type.",
   },
   {
     icon: Send,
     title: "Send the link",
     description:
-      "Drop it in a text. They click through the steps and land on the real question.",
+      "They tap through one moment at a time, land on your question, and answer. You'll see it.",
   },
 ];
 
@@ -45,24 +45,23 @@ export default function Home() {
           </h1>
 
           <p className="max-w-xl text-lg text-balance text-muted-foreground">
-            Type a name and we&apos;ll turn it into a personal, suspenseful
-            reveal link one quote at a time, building to the moment you actually
-            mean it.
+            Turn it into a little page they tap through, one sweet moment at a
+            time, until they reach your question. No design skills, no code.
+            Just what you feel.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <ProposeModal />
             <Button
               size="lg"
-              variant="secondary"
               nativeButton={false}
-              render={<Link href="/dashboard">Build your own page</Link>}
+              render={<Link href="/create">Make your page</Link>}
             />
+            <ProposeModal variant="secondary" />
           </div>
         </div>
 
-        <div className="relative mx-auto mt-16 max-w-3xl">
-          <RevealPreview />
+        <div className="relative mx-auto mt-14">
+          <ThemeShowcase />
         </div>
       </section>
 
@@ -95,17 +94,13 @@ export default function Home() {
         <div className="mx-auto max-w-5xl">
           <Card className="flex-row flex-wrap items-center justify-between gap-4 p-6">
             <div>
-              <p className="text-lg font-bold">Want to write your own?</p>
+              <p className="text-lg font-bold">In a hurry?</p>
               <p className="text-sm text-muted-foreground">
-                Sign in to write your own steps and final message, add your own
-                images, and see it when they reply.
+                Make a quick link with just their name. We&apos;ll fill it with
+                sweet words for you, no account needed.
               </p>
             </div>
-            <Button
-              variant="secondary"
-              nativeButton={false}
-              render={<Link href="/dashboard">Build your own page</Link>}
-            />
+            <ProposeModal />
           </Card>
         </div>
       </section>
