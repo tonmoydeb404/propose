@@ -1,125 +1,44 @@
 "use client";
 
-import { CopyLinkButton } from "@/components/copy-link-button";
-import { Button } from "@/components/ui/button";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { useProposals } from "@/context/proposals-context";
+import { AnswerBadge } from "@/components/dashboard/answer-badge";
+import { ThemeThumbnail } from "@/components/editor/theme-picker";
+import { THEMES } from "@/components/reveal/themes";
+import { toContent, withFallbacks } from "@/lib/content";
 import type { ProposalPage } from "@/types/proposal";
-import { PenLine, Trash2 } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 
-// Firestore returns a Timestamp (with toDate()) on read, though the type says number
-const formatDate = (value: unknown) => {
-  const date =
-    value && typeof value === "object" && "toDate" in value
-      ? (value as { toDate: () => Date }).toDate()
-      : typeof value === "number"
-        ? new Date(value)
-        : null;
+const formatDate = (millis: number) =>
+  millis
+    ? new Date(millis).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
 
-  if (!date) return "";
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
-
-export const PageCard = ({
-  page,
-  onDeleted,
-}: {
-  page: ProposalPage;
-  onDeleted: (id: string) => void;
-}) => {
-  const { deletePage } = useProposals();
-  const [open, setOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  const link =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/${page.id}`
-      : `/${page.id}`;
-
-  const handleDelete = async () => {
-    setDeleting(true);
-    try {
-      await deletePage(page.id, page.ownerUid);
-      onDeleted(page.id);
-    } finally {
-      setDeleting(false);
-      setOpen(false);
-    }
-  };
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">{page.name}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {page.steps.length} step{page.steps.length === 1 ? "" : "s"} · made{" "}
-          {formatDate(page.createdAt)}
-        </p>
-      </CardHeader>
-
-      <CardFooter className="flex-wrap gap-2">
-        <CopyLinkButton link={link} />
-
-        <Button
-          size="sm"
-          variant="outline"
-          nativeButton={false}
-          render={
-            <Link href={`/dashboard/${page.id}/edit`}>
-              <PenLine />
-              Edit
-            </Link>
-          }
-        />
-
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger
-            render={
-              <Button size="sm" variant="destructive">
-                <Trash2 />
-                Delete
-              </Button>
-            }
-          />
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Delete &ldquo;{page.name}&rdquo;?</DialogTitle>
-              <DialogDescription>
-                The link will stop working right away, and this can&apos;t be
-                undone.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose
-                render={<Button variant="outline">Keep it</Button>}
-              />
-              <Button
-                variant="destructive"
-                onClick={handleDelete}
-                disabled={deleting}
-              >
-                {deleting ? "Deleting..." : "Yes, delete it"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </CardFooter>
-    </Card>
-  );
-};
+export const PageCard = ({ page }: { page: ProposalPage }) => (
+  <div className="group relative flex items-center gap-4 rounded-3xl bg-card p-3 pr-5 ring-1 ring-foreground/10 transition hover:ring-primary/40">
+    <div className="shrink-0 overflow-hidden rounded-2xl">
+      <ThemeThumbnail
+        content={withFallbacks(toContent(page))}
+        theme={page.theme}
+      />
+    </div>
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <Link
+        href={`/dashboard/${page.id}`}
+        className="truncate text-xl font-extrabold after:absolute after:inset-0 after:rounded-3xl"
+      >
+        For {page.recipientName}
+      </Link>
+      <p className="text-sm text-muted-foreground">
+        {THEMES[page.theme].label} · {page.steps.length} moment
+        {page.steps.length === 1 ? "" : "s"}
+        {page.createdAt ? ` · ${formatDate(page.createdAt)}` : ""}
+      </p>
+      <AnswerBadge answer={page.answer} className="self-start" />
+    </div>
+    <ChevronRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
+  </div>
+);
