@@ -1,92 +1,87 @@
 "use client";
 
-import { REVEAL_LAYOUTS } from "@/components/reveal-layouts";
-import type { ProposalLayout } from "@/components/reveal-layouts/types";
-import quotesData from "@/data/quotes.json";
-import { genRandom } from "@/lib/gen-random";
-import type { ProposalStep } from "@/types/proposal";
+import { PhonePreview } from "@/components/reveal/phone-preview";
+import { THEME_LIST } from "@/components/reveal/themes";
+import type { RevealView } from "@/components/reveal/types";
+import { isThemeId, quickContent } from "@/lib/content";
+import type { ThemeId } from "@/types/proposal";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
-const { qoutes: steps, propose: finalStep } = quotesData as {
-  qoutes: ProposalStep[];
-  propose: ProposalStep;
-};
-
-const DEMO_PERSON = "Alex";
-
-const INITIAL_STEP: ProposalStep = {
-  id: "intro",
-  text: "",
-  subtext: "I want to tell you something",
-  image: "/images/image-05.webp",
-};
-
-const isProposalLayout = (value: string | null): value is ProposalLayout =>
-  Boolean(value && value in REVEAL_LAYOUTS);
-
+// theme workbench: /playground?theme=letter&steps=3&frame=1
 export default function PlaygroundPage() {
   return (
     <Suspense>
-      <PlaygroundContent />
+      <Playground />
     </Suspense>
   );
 }
 
-function PlaygroundContent() {
+function Playground() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const layoutParam = searchParams.get("layout");
-  const layout = isProposalLayout(layoutParam) ? layoutParam : "classic";
+  const params = useSearchParams();
+  const themeParam = params.get("theme");
+  const theme: ThemeId = isThemeId(themeParam) ? themeParam : "cinematic";
+  const stepLimit = Number(params.get("steps")) || undefined;
+  const framed = params.get("frame") === "1";
 
-  const [shownSteps, setShownSteps] = useState<ProposalStep[]>([]);
-  const [currentStep, setCurrentStep] = useState<ProposalStep>(INITIAL_STEP);
+  const [view, setView] = useState<RevealView>({ stage: "intro" });
+  const content = useMemo(() => {
+    const base = {
+      ...quickContent({ name: "Alex", theme, replyUrl: "+15551234567" }),
+      senderName: "Sam",
+    };
+    return { ...base, steps: base.steps.slice(0, stepLimit) };
+  }, [theme, stepLimit]);
 
-  const handleContinue = () => {
-    const nextStep =
-      shownSteps.length >= steps.length
-        ? finalStep
-        : genRandom(steps, shownSteps);
-    setCurrentStep(nextStep);
-    setShownSteps((prev) => [...prev, nextStep]);
+  const set = (key: string, value: string | null) => {
+    const next = new URLSearchParams(params.toString());
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+    router.replace(`/playground?${next}`, { scroll: false });
+    setView({ stage: "intro" });
   };
-
-  const handleReset = () => {
-    setShownSteps([]);
-    setCurrentStep(INITIAL_STEP);
-  };
-
-  const handleSelectLayout = (next: ProposalLayout) => {
-    router.replace(`/playground?layout=${next}`, { scroll: false });
-    handleReset();
-  };
-
-  const Layout = REVEAL_LAYOUTS[layout].component;
-  const isFinished = currentStep.id === "finished";
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-border bg-background/95 p-1.5 shadow-xs backdrop-blur">
+    <div className="flex h-dvh flex-col">
+      <div className="fixed top-3 right-3 z-50 flex items-center gap-1 rounded-full border border-border bg-background/95 p-1 text-sm shadow-xs backdrop-blur">
         <select
-          value={layout}
-          onChange={(e) => handleSelectLayout(e.target.value as ProposalLayout)}
-          className="rounded-full bg-transparent px-3 py-1.5 text-sm font-semibold outline-none"
+          value={theme}
+          onChange={(e) => set("theme", e.target.value)}
+          className="rounded-full bg-transparent px-3 py-1.5 font-semibold outline-none"
         >
-          {(Object.keys(REVEAL_LAYOUTS) as ProposalLayout[]).map((key) => (
-            <option key={key} value={key}>
-              {REVEAL_LAYOUTS[key].label}
+          {THEME_LIST.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={() => set("frame", framed ? null : "1")}
+          className="rounded-full px-3 py-1.5 font-semibold hover:bg-muted"
+        >
+          {framed ? "Full screen" : "Phone"}
+        </button>
       </div>
 
-      <Layout
-        person={DEMO_PERSON}
-        currentStep={currentStep}
-        shownSteps={shownSteps}
-        isFinished={isFinished}
-        onContinue={handleContinue}
-      />
+      {framed ? (
+        <div className="flex flex-1 items-center justify-center bg-muted p-6">
+          <PhonePreview
+            content={content}
+            view={view}
+            onViewChange={setView}
+            className="h-[min(90dvh,780px)]"
+          />
+        </div>
+      ) : (
+        <PhonePreview
+          content={content}
+          view={view}
+          onViewChange={setView}
+          frame={false}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 {
-  "qoutes": [
+  "intro": "I've been wanting to tell you something.",
+  "steps": [
     {
       "id": "Q2",
       "text": "You have been a source of strength and support for me. I'm glad that you're a part of my life",
@@ -26,10 +27,9 @@
       "image": "/images/image-06.webp"
     }
   ],
-  "propose": {
-    "id": "finished",
-    "text": "I'm not sure what life could bring you. I'm not sure if dreams do come true. I'm not sure what love can do. But I'm sure about one thing. I love you",
-    "subtext": "That's all I will wait for your reply",
+  "finale": {
+    "question": "So… will you be mine?",
+    "message": "I'm not sure what life could bring you. I'm not sure if dreams do come true. I'm not sure what love can do. But I'm sure about one thing. I love you",
     "image": "/images/image-04.webp"
   }
 }
