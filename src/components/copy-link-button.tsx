@@ -1,20 +1,19 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
 export const CopyLinkButton = ({
   link,
   className = "",
+  size = "default",
+  variant = "default",
 }: {
   link: string;
   className?: string;
+  size?: "default" | "sm" | "lg";
+  variant?: "default" | "secondary";
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -29,16 +28,9 @@ export const CopyLinkButton = ({
   };
 
   return (
-    <Tooltip open={copied}>
-      <TooltipTrigger
-        render={
-          <Button size="sm" className={className} onClick={handleCopy}>
-            <Copy />
-            Copy Link
-          </Button>
-        }
-      />
-      <TooltipContent>Copied</TooltipContent>
-    </Tooltip>
+    <Button size={size} variant={variant} className={className} onClick={handleCopy}>
+      {copied ? <Check /> : <Copy />}
+      {copied ? "Copied!" : "Copy link"}
+    </Button>
   );
 };
